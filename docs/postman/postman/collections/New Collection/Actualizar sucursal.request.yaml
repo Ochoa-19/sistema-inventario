@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: http://localhost:8080/api/sucursales/3
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"nombre\": \"Sucursal Sur\",\r
+
+    \  \"direccion\": \"Av. Reforma 200\",\r
+
+    \  \"telefono\": \"2949999999\"\r
+
+    }"
+order: 3000

@@ -1,0 +1,33 @@
+# Backend / Maven / Java
+**/target/
+*.class
+*.log
+*.war
+*.ear
+
+# Variables de entorno y perfiles locales con secretos
+.env
+.env.*
+!.env.example
+**/application-local.properties
+**/application-dev.properties
+
+# IDEs
+.idea/
+*.iml
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+
+# Frontend (Node / React / Vite)
+**/node_modules/
+**/dist/
+**/dist-ssr/
+*.local
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
