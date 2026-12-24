@@ -5,6 +5,8 @@ import com.portafolio.inventario.entity.*;
 import com.portafolio.inventario.exception.BusinessRuleException;
 import com.portafolio.inventario.exception.ResourceNotFoundException;
 import com.portafolio.inventario.repository.*;
+import com.portafolio.inventario.security.SucursalAccessValidator;
+import com.portafolio.inventario.security.UsuarioPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,15 +30,20 @@ public class VentaService {
     private final UsuarioRepository usuarioRepository;
 
     @Transactional(readOnly = true)
-    public List<VentaResponse> listarTodas() {
-        return ventaRepository.findAllConRelaciones()
-                .stream()
+    public List<VentaResponse> listarTodas(UsuarioPrincipal principal) {
+        Long sucursalPermitida = SucursalAccessValidator.resolverSucursalFiltro(principal, null);
+        List<Venta> ventas = sucursalPermitida != null
+                ? ventaRepository.findBySucursalIdConRelaciones(sucursalPermitida)
+                : ventaRepository.findAllConRelaciones();
+
+        return ventas.stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<VentaResponse> listarPorSucursal(Long sucursalId) {
+    public List<VentaResponse> listarPorSucursal(Long sucursalId, UsuarioPrincipal principal) {
+        SucursalAccessValidator.validarAcceso(principal, sucursalId);
         if (!sucursalRepository.existsById(sucursalId)) {
             throw new ResourceNotFoundException("Sucursal no encontrada con id: " + sucursalId);
         }
@@ -47,15 +54,18 @@ public class VentaService {
     }
 
     @Transactional(readOnly = true)
-    public VentaResponse obtenerPorId(Long id) {
+    public VentaResponse obtenerPorId(Long id, UsuarioPrincipal principal) {
         Venta venta = ventaRepository.findByIdConRelaciones(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con id: " + id));
+        SucursalAccessValidator.validarAcceso(principal, venta.getSucursal().getId());
         return toResponse(venta);
     }
 
     @Transactional
-    public VentaResponse registrarVenta(VentaRequest request, Long usuarioId){        Sucursal sucursal = buscarSucursalActiva(request.sucursalId());
-        Usuario usuario = buscarUsuarioActivo(usuarioId);
+    public VentaResponse registrarVenta(VentaRequest request, UsuarioPrincipal principal) {
+        SucursalAccessValidator.validarAcceso(principal, request.sucursalId());
+        Sucursal sucursal = buscarSucursalActiva(request.sucursalId());
+        Usuario usuario = buscarUsuarioActivo(principal.id());
 
         Set<Long> productosUnicos = new HashSet<>();
         for (DetalleVentaRequest item : request.items()) {
@@ -136,15 +146,16 @@ public class VentaService {
     }
 
     @Transactional
-    public VentaResponse cancelarVenta(Long id, CancelarVentaRequest request, Long usuarioId) {
+    public VentaResponse cancelarVenta(Long id, CancelarVentaRequest request, UsuarioPrincipal principal) {
         Venta venta = ventaRepository.findByIdConRelaciones(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Venta no encontrada con id: " + id));
+        SucursalAccessValidator.validarAcceso(principal, venta.getSucursal().getId());
 
         if (venta.getEstado() == EstadoVenta.CANCELADA) {
             throw new BusinessRuleException("La venta con folio " + venta.getFolio() + " ya fue cancelada");
         }
 
-        Usuario usuario = buscarUsuarioActivo(usuarioId);
+        Usuario usuario = buscarUsuarioActivo(principal.id());
         String motivoBase = request.motivo().trim();
 
         List<DetalleVenta> detallesOrdenados = venta.getDetalles().stream()

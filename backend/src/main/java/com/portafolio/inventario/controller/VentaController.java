@@ -22,18 +22,24 @@ public class VentaController {
     private final VentaService ventaService;
 
     @GetMapping
-    public List<VentaResponse> listarTodas() {
-        return ventaService.listarTodas();
+    public List<VentaResponse> listarTodas(@AuthenticationPrincipal UsuarioPrincipal principal) {
+        return ventaService.listarTodas(principal);
     }
 
     @GetMapping("/{id}")
-    public VentaResponse obtenerPorId(@PathVariable Long id) {
-        return ventaService.obtenerPorId(id);
+    public VentaResponse obtenerPorId(
+            @PathVariable Long id,
+            @AuthenticationPrincipal UsuarioPrincipal principal
+    ) {
+        return ventaService.obtenerPorId(id, principal);
     }
 
     @GetMapping("/sucursal/{sucursalId}")
-    public List<VentaResponse> listarPorSucursal(@PathVariable Long sucursalId) {
-        return ventaService.listarPorSucursal(sucursalId);
+    public List<VentaResponse> listarPorSucursal(
+            @PathVariable Long sucursalId,
+            @AuthenticationPrincipal UsuarioPrincipal principal
+    ) {
+        return ventaService.listarPorSucursal(sucursalId, principal);
     }
 
     @PostMapping
@@ -42,7 +48,7 @@ public class VentaController {
             @AuthenticationPrincipal UsuarioPrincipal principal
     ) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ventaService.registrarVenta(request, principal.id()));
+                .body(ventaService.registrarVenta(request, principal));
     }
 
     @PostMapping("/{id}/cancelar")
@@ -51,6 +57,6 @@ public class VentaController {
             @Valid @RequestBody CancelarVentaRequest request,
             @AuthenticationPrincipal UsuarioPrincipal principal
     ) {
-        return ventaService.cancelarVenta(id, request, principal.id());
+        return ventaService.cancelarVenta(id, request, principal);
     }
 }

@@ -7,6 +7,8 @@ import com.portafolio.inventario.entity.*;
 import com.portafolio.inventario.exception.BusinessRuleException;
 import com.portafolio.inventario.exception.ResourceNotFoundException;
 import com.portafolio.inventario.repository.*;
+import com.portafolio.inventario.security.SucursalAccessValidator;
+import com.portafolio.inventario.security.UsuarioPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,15 +26,20 @@ public class MovimientoInventarioService {
     private final UsuarioRepository usuarioRepository;
 
     @Transactional(readOnly = true)
-    public List<MovimientoInventarioResponse> listarTodos() {
-        return movimientoRepository.findAllConRelaciones()
-                .stream()
+    public List<MovimientoInventarioResponse> listarTodos(UsuarioPrincipal principal) {
+        Long sucursalPermitida = SucursalAccessValidator.resolverSucursalFiltro(principal, null);
+        List<MovimientoInventario> movimientos = sucursalPermitida != null
+                ? movimientoRepository.findBySucursalIdConRelaciones(sucursalPermitida)
+                : movimientoRepository.findAllConRelaciones();
+
+        return movimientos.stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<MovimientoInventarioResponse> listarPorSucursal(Long sucursalId) {
+    public List<MovimientoInventarioResponse> listarPorSucursal(Long sucursalId, UsuarioPrincipal principal) {
+        SucursalAccessValidator.validarAcceso(principal, sucursalId);
         if (!sucursalRepository.existsById(sucursalId)) {
             throw new ResourceNotFoundException("Sucursal no encontrada con id: " + sucursalId);
         }
@@ -43,18 +50,25 @@ public class MovimientoInventarioService {
     }
 
     @Transactional(readOnly = true)
-    public List<MovimientoInventarioResponse> listarPorProducto(Long productoId) {
+    public List<MovimientoInventarioResponse> listarPorProducto(Long productoId, UsuarioPrincipal principal) {
+        Long sucursalPermitida = SucursalAccessValidator.resolverSucursalFiltro(principal, null);
         if (!productoRepository.existsById(productoId)) {
             throw new ResourceNotFoundException("Producto no encontrado con id: " + productoId);
         }
         return movimientoRepository.findByProductoIdConRelaciones(productoId)
                 .stream()
+                .filter(m -> sucursalPermitida == null || sucursalPermitida.equals(m.getSucursal().getId()))
                 .map(this::toResponse)
                 .toList();
     }
 
     @Transactional
-    public MovimientoInventarioResponse registrarMovimiento(MovimientoInventarioRequest request, Long usuarioId) {
+    public MovimientoInventarioResponse registrarMovimiento(
+            MovimientoInventarioRequest request,
+            UsuarioPrincipal principal
+    ) {
+        SucursalAccessValidator.validarAcceso(principal, request.sucursalId());
+
         if (request.tipo() == TipoMovimiento.SALIDA_VENTA
                 || request.tipo() == TipoMovimiento.TRASPASO_ENTRADA
                 || request.tipo() == TipoMovimiento.TRASPASO_SALIDA) {
@@ -65,7 +79,7 @@ public class MovimientoInventarioService {
 
         Sucursal sucursal = buscarSucursalActiva(request.sucursalId());
         Producto producto = buscarProductoActivo(request.productoId());
-        Usuario usuario = buscarUsuarioActivo(usuarioId);
+        Usuario usuario = buscarUsuarioActivo(principal.id());
 
         InventarioSucursal inventario = obtenerOCrearInventario(sucursal, producto);
         int stockAnterior = inventario.getStockActual();
@@ -100,7 +114,12 @@ public class MovimientoInventarioService {
     }
 
     @Transactional
-    public List<MovimientoInventarioResponse> registrarTraspaso(TraspasoRequest request, Long usuarioId) {
+    public List<MovimientoInventarioResponse> registrarTraspaso(
+            TraspasoRequest request,
+            UsuarioPrincipal principal
+    ) {
+        SucursalAccessValidator.validarAcceso(principal, request.sucursalOrigenId());
+
         if (request.sucursalOrigenId().equals(request.sucursalDestinoId())) {
             throw new BusinessRuleException("La sucursal de origen y destino deben ser distintas");
         }
@@ -108,7 +127,7 @@ public class MovimientoInventarioService {
         Sucursal origen = buscarSucursalActiva(request.sucursalOrigenId());
         Sucursal destino = buscarSucursalActiva(request.sucursalDestinoId());
         Producto producto = buscarProductoActivo(request.productoId());
-        Usuario usuario = buscarUsuarioActivo(usuarioId);
+        Usuario usuario = buscarUsuarioActivo(principal.id());
 
         // Bloqueo ordenado por id de sucursal para evitar interbloqueos en traspasos simultáneos
         InventarioSucursal invOrigen;

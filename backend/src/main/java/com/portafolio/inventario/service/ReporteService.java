@@ -14,6 +14,8 @@ import com.portafolio.inventario.exception.ResourceNotFoundException;
 import com.portafolio.inventario.repository.InventarioSucursalRepository;
 import com.portafolio.inventario.repository.SucursalRepository;
 import com.portafolio.inventario.repository.VentaRepository;
+import com.portafolio.inventario.security.SucursalAccessValidator;
+import com.portafolio.inventario.security.UsuarioPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -34,15 +36,21 @@ public class ReporteService {
     private final InventarioSucursalRepository inventarioRepository;
     private final SucursalRepository sucursalRepository;
 
-    public ResumenVentasResponse obtenerResumenVentas(LocalDate desde, LocalDate hasta, Long sucursalId) {
+    public ResumenVentasResponse obtenerResumenVentas(
+            LocalDate desde,
+            LocalDate hasta,
+            Long sucursalId,
+            UsuarioPrincipal principal
+    ) {
+        Long sucursalEfectiva = SucursalAccessValidator.resolverSucursalFiltro(principal, sucursalId);
         validarRangoFechas(desde, hasta);
-        Sucursal sucursal = obtenerSucursalOpcional(sucursalId);
+        Sucursal sucursal = obtenerSucursalOpcional(sucursalEfectiva);
 
         LocalDateTime inicio = desde != null ? desde.atStartOfDay() : null;
         LocalDateTime fin = hasta != null ? hasta.plusDays(1).atStartOfDay() : null;
 
         VentaRepository.ResumenVentasProjection resumen = ventaRepository.obtenerResumenVentas(
-                EstadoVenta.COMPLETADA, sucursalId, inicio, fin
+                EstadoVenta.COMPLETADA, sucursalEfectiva, inicio, fin
         );
 
         long cantidad = resumen != null && resumen.getCantidadVentas() != null
@@ -53,7 +61,7 @@ public class ReporteService {
                 : normalizar(BigDecimal.ZERO);
 
         long canceladas = ventaRepository.contarPorEstadoEnRango(
-                EstadoVenta.CANCELADA, sucursalId, inicio, fin
+                EstadoVenta.CANCELADA, sucursalEfectiva, inicio, fin
         );
 
         return new ResumenVentasResponse(
@@ -72,10 +80,12 @@ public class ReporteService {
             LocalDate desde,
             LocalDate hasta,
             Long sucursalId,
-            int limite
+            int limite,
+            UsuarioPrincipal principal
     ) {
+        Long sucursalEfectiva = SucursalAccessValidator.resolverSucursalFiltro(principal, sucursalId);
         validarRangoFechas(desde, hasta);
-        obtenerSucursalOpcional(sucursalId);
+        obtenerSucursalOpcional(sucursalEfectiva);
 
         if (limite < 1 || limite > 50) {
             throw new BusinessRuleException("El límite debe estar entre 1 y 50");
@@ -86,20 +96,21 @@ public class ReporteService {
 
         return ventaRepository.findTopProductos(
                 EstadoVenta.COMPLETADA,
-                sucursalId,
+                sucursalEfectiva,
                 inicio,
                 fin,
                 PageRequest.of(0, limite)
         );
     }
 
-    public ValorInventarioResponse obtenerValorInventario(Long sucursalId) {
-        Sucursal sucursal = obtenerSucursalOpcional(sucursalId);
+    public ValorInventarioResponse obtenerValorInventario(Long sucursalId, UsuarioPrincipal principal) {
+        Long sucursalEfectiva = SucursalAccessValidator.resolverSucursalFiltro(principal, sucursalId);
+        Sucursal sucursal = obtenerSucursalOpcional(sucursalEfectiva);
 
         List<ValorInventarioSucursalResponse> porSucursal =
-                inventarioRepository.obtenerValorInventarioPorSucursal(sucursalId);
+                inventarioRepository.obtenerValorInventarioPorSucursal(sucursalEfectiva);
 
-        long productosActivos = inventarioRepository.contarProductosDistintos(sucursalId);
+        long productosActivos = inventarioRepository.contarProductosDistintos(sucursalEfectiva);
         long totalUnidades = porSucursal.stream()
                 .mapToLong(ValorInventarioSucursalResponse::totalUnidades)
                 .sum();
@@ -131,11 +142,12 @@ public class ReporteService {
         );
     }
 
-    public StockBajoReporteResponse obtenerReporteStockBajo(Long sucursalId) {
-        Sucursal sucursal = obtenerSucursalOpcional(sucursalId);
+    public StockBajoReporteResponse obtenerReporteStockBajo(Long sucursalId, UsuarioPrincipal principal) {
+        Long sucursalEfectiva = SucursalAccessValidator.resolverSucursalFiltro(principal, sucursalId);
+        Sucursal sucursal = obtenerSucursalOpcional(sucursalEfectiva);
 
-        List<InventarioSucursal> registros = sucursalId != null
-                ? inventarioRepository.findStockBajoPorSucursalConRelaciones(sucursalId)
+        List<InventarioSucursal> registros = sucursalEfectiva != null
+                ? inventarioRepository.findStockBajoPorSucursalConRelaciones(sucursalEfectiva)
                 : inventarioRepository.findStockBajoConRelaciones();
 
         List<StockBajoItemResponse> items = registros.stream()
