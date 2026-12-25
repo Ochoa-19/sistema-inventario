@@ -33,7 +33,7 @@ Aplicación full-stack para administrar inventario, puntos de venta (POS), movim
 | Cancelar ventas (`POST /api/ventas/{id}/cancelar`) | Sí | Su sucursal | — |
 | Inventario (`GET /api/inventario/**`) | Global | Su sucursal | Su sucursal |
 | Movimientos y traspasos (`/api/movimientos/**`) | Sí | Sí | — |
-| Productos, Categorías y Proveedores (lectura) | Sí | Sí | Solo lectura |
+| Productos, Categorías y Proveedores (lectura) | Sí | Sí | Sí |
 | Productos, Categorías y Proveedores (crear/editar/desactivar/reactivar) | Sí | Sí | — |
 | Sucursales y Usuarios (`/api/sucursales/**`, `/api/usuarios/**`) | Sí | — | — |
 
@@ -63,7 +63,7 @@ sistema-inventario/
 ### Pasos
 1. Clona el repositorio y entra a la carpeta del proyecto:
    ```bash
-   git clone https://github.com/Ochoa-19/sistema-inventario.git
+   git clone [https://github.com/Ochoa-19/sistema-inventario.git](https://github.com/Ochoa-19/sistema-inventario.git)
    cd sistema-inventario
    ```
 2. Crea tu archivo `.env` a partir de la plantilla:
@@ -97,9 +97,9 @@ docker compose down              # Detener contenedores conservando datos
 docker compose down -v           # Detener y reiniciar la BD desde init.sql
 ```
 
-## Usuarios de prueba (opcional)
+## Usuarios de prueba
 
-> Reemplaza estos valores únicamente con credenciales ficticias de demo si las incluiste en `docker/mysql/init.sql`.
+> Credenciales ficticias de demostración precargadas en `docker/mysql/init.sql`.
 
 | Rol | Correo | Contraseña |
 | :--- | :--- | :--- |
@@ -136,3 +136,7 @@ Definidas en `.env.example`:
 | Inventario por sucursal | Catálogo de productos |
 | :---: | :---: |
 | ![Inventario](docs/screenshots/inven.png) | ![Productos](docs/screenshots/produc.png) |
+
+## Autor
+
+**David Francisco Ochoa Malaga** — [@Ochoa-19](https://github.com/Ochoa-19)
