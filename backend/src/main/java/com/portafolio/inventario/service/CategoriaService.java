@@ -67,6 +67,13 @@ public class CategoriaService {
         categoriaRepository.save(categoria);
     }
 
+    @Transactional
+    public CategoriaResponse reactivar(Long id) {
+        Categoria categoria = buscarCategoria(id);
+        categoria.setActivo(true);
+        return toResponse(categoriaRepository.save(categoria));
+    }
+
     private Categoria buscarCategoria(Long id) {
         return categoriaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Categoría no encontrada con id: " + id));

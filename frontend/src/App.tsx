@@ -3,8 +3,17 @@ import { Toaster } from 'sonner'
 import { AppLayout } from './components/AppLayout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AuthProvider, getHomeRouteForRole, useAuth } from './context/AuthContext'
+import { CategoriasPage } from './pages/CategoriasPage'
+import { DashboardPage } from './pages/DashboardPage'
+import { InventarioPage } from './pages/InventarioPage'
 import { LoginPage } from './pages/LoginPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
+import { MovimientosPage } from './pages/MovimientosPage'
+import { ProductosPage } from './pages/ProductosPage'
+import { ProveedoresPage } from './pages/ProveedoresPage'
+import { PuntoVentaPage } from './pages/PuntoVentaPage'
+import { SucursalesPage } from './pages/SucursalesPage'
+import { UsuariosPage } from './pages/UsuariosPage'
+import { VentasPage } from './pages/VentasPage'
 
 function RoleHomeRedirect() {
   const { isAuthenticated, user } = useAuth()
@@ -26,110 +35,20 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route element={<ProtectedRoute roles={['ADMIN', 'GERENTE']} />}>
-                <Route
-                  path="/dashboard"
-                  element={
-                    <PlaceholderPage
-                      title="Dashboard ejecutivo"
-                      description="Siguiente paso: KPIs de ventas, top productos, valoración de inventario y alertas de stock bajo."
-                      endpoint="GET /api/reportes/**"
-                    />
-                  }
-                />
-                <Route
-                  path="/movimientos"
-                  element={
-                    <PlaceholderPage
-                      title="Movimientos y traspasos"
-                      description="Entradas, ajustes y traspasos atómicos entre sucursales."
-                      endpoint="/api/movimientos/**"
-                    />
-                  }
-                />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/movimientos" element={<MovimientosPage />} />
               </Route>
 
-              <Route
-                path="/ventas/nueva"
-                element={
-                  <PlaceholderPage
-                    title="Punto de venta"
-                    description="Registro rápido de ventas con validación de stock en tiempo real."
-                    endpoint="POST /api/ventas"
-                  />
-                }
-              />
-              <Route
-                path="/ventas"
-                element={
-                  <PlaceholderPage
-                    title="Historial de ventas"
-                    description="Consulta de ventas por sucursal y cancelaciones con devolución de stock."
-                    endpoint="GET /api/ventas"
-                  />
-                }
-              />
-              <Route
-                path="/inventario"
-                element={
-                  <PlaceholderPage
-                    title="Inventario"
-                    description="Existencias actuales por sucursal y alertas de stock mínimo."
-                    endpoint="GET /api/inventario"
-                  />
-                }
-              />
-              <Route
-                path="/productos"
-                element={
-                  <PlaceholderPage
-                    title="Productos"
-                    description="Catálogo general con SKU, precios y stock mínimo."
-                    endpoint="/api/productos"
-                  />
-                }
-              />
-              <Route
-                path="/categorias"
-                element={
-                  <PlaceholderPage
-                    title="Categorías"
-                    description="Administración de categorías de productos."
-                    endpoint="/api/categorias"
-                  />
-                }
-              />
-              <Route
-                path="/proveedores"
-                element={
-                  <PlaceholderPage
-                    title="Proveedores"
-                    description="Directorio de proveedores activos."
-                    endpoint="/api/proveedores"
-                  />
-                }
-              />
+              <Route path="/ventas/nueva" element={<PuntoVentaPage />} />
+              <Route path="/ventas" element={<VentasPage />} />
+              <Route path="/inventario" element={<InventarioPage />} />
+              <Route path="/productos" element={<ProductosPage />} />
+              <Route path="/categorias" element={<CategoriasPage />} />
+              <Route path="/proveedores" element={<ProveedoresPage />} />
 
               <Route element={<ProtectedRoute roles={['ADMIN']} />}>
-                <Route
-                  path="/sucursales"
-                  element={
-                    <PlaceholderPage
-                      title="Sucursales"
-                      description="Alta, edición y activación de sucursales."
-                      endpoint="/api/sucursales"
-                    />
-                  }
-                />
-                <Route
-                  path="/usuarios"
-                  element={
-                    <PlaceholderPage
-                      title="Usuarios"
-                      description="Gestión de cuentas, roles y asignación de sucursal."
-                      endpoint="/api/usuarios"
-                    />
-                  }
-                />
+                <Route path="/sucursales" element={<SucursalesPage />} />
+                <Route path="/usuarios" element={<UsuariosPage />} />
               </Route>
             </Route>
           </Route>

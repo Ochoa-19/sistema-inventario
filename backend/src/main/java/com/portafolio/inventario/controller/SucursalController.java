@@ -45,4 +45,9 @@ public class SucursalController {
         sucursalService.desactivar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/reactivar")
+    public SucursalResponse reactivar(@PathVariable Long id) {
+        return sucursalService.reactivar(id);
+    }
 }

@@ -44,4 +44,9 @@ public class ProductoController {
         productoService.desactivar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/reactivar")
+    public ProductoResponse reactivar(@PathVariable Long id) {
+        return productoService.reactivar(id);
+    }
 }

@@ -44,4 +44,9 @@ public class UsuarioController {
         usuarioService.desactivar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/reactivar")
+    public UsuarioResponse reactivar(@PathVariable Long id) {
+        return usuarioService.reactivar(id);
+    }
 }

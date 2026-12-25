@@ -44,4 +44,9 @@ public class CategoriaController {
         categoriaService.desactivar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/reactivar")
+    public CategoriaResponse reactivar(@PathVariable Long id) {
+        return categoriaService.reactivar(id);
+    }
 }

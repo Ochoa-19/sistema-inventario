@@ -13,6 +13,7 @@ import com.portafolio.inventario.repository.ProveedorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.portafolio.inventario.exception.BusinessRuleException;
 
 import java.util.List;
 
@@ -93,6 +94,28 @@ public class ProductoService {
                 .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con id: " + id));
         producto.setActivo(false);
         productoRepository.save(producto);
+    }
+
+    @Transactional
+    public ProductoResponse reactivar(Long id) {
+        Producto producto = productoRepository.findByIdConRelaciones(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado con id: " + id));
+
+        if (Boolean.FALSE.equals(producto.getCategoria().getActivo())) {
+            throw new BusinessRuleException(
+                    "No puedes reactivar el producto porque su categoría \""
+                            + producto.getCategoria().getNombre() + "\" está inactiva"
+            );
+        }
+        if (Boolean.FALSE.equals(producto.getProveedor().getActivo())) {
+            throw new BusinessRuleException(
+                    "No puedes reactivar el producto porque su proveedor \""
+                            + producto.getProveedor().getNombre() + "\" está inactivo"
+            );
+        }
+
+        producto.setActivo(true);
+        return toResponse(productoRepository.save(producto));
     }
 
     private Categoria buscarCategoria(Long id) {

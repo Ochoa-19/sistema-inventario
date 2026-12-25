@@ -59,6 +59,13 @@ public class SucursalService {
         sucursalRepository.save(sucursal);
     }
 
+    @Transactional
+    public SucursalResponse reactivar(Long id) {
+        Sucursal sucursal = buscarSucursal(id);
+        sucursal.setActivo(true);
+        return toResponse(sucursalRepository.save(sucursal));
+    }
+
     private Sucursal buscarSucursal(Long id) {
         return sucursalRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Sucursal no encontrada con id: " + id));

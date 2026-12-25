@@ -44,4 +44,9 @@ public class ProveedorController {
         proveedorService.desactivar(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/reactivar")
+    public ProveedorResponse reactivar(@PathVariable Long id) {
+        return proveedorService.reactivar(id);
+    }
 }

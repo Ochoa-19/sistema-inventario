@@ -92,6 +92,14 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
+    @Transactional
+    public UsuarioResponse reactivar(Long id) {
+        Usuario usuario = usuarioRepository.findByIdConSucursal(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con id: " + id));
+        usuario.setActivo(true);
+        return toResponse(usuarioRepository.save(usuario));
+    }
+
     private Sucursal resolverSucursal(RolUsuario rol, Long sucursalId) {
         if (rol != RolUsuario.ADMIN && sucursalId == null) {
             throw new BusinessRuleException("Un usuario con rol " + rol + " debe tener una sucursal asignada");

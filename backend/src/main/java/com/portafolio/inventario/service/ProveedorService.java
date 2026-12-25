@@ -54,6 +54,13 @@ public class ProveedorService {
         proveedorRepository.save(proveedor);
     }
 
+    @Transactional
+    public ProveedorResponse reactivar(Long id) {
+        Proveedor proveedor = buscarProveedor(id);
+        proveedor.setActivo(true);
+        return toResponse(proveedorRepository.save(proveedor));
+    }
+
     private void aplicarDatos(Proveedor proveedor, ProveedorRequest request) {
         proveedor.setNombre(request.nombre().trim());
         proveedor.setContacto(limpiarOpcional(request.contacto()));
