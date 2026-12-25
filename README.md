@@ -103,8 +103,8 @@ docker compose down -v           # Detener y reiniciar la BD desde init.sql
 
 | Rol | Correo | Contraseña |
 | :--- | :--- | :--- |
-| `ADMIN` | `admin@demo.com` | `Admin12345!` |
-| `VENDEDOR` | `vendedor@prueba.com` | `123456789!` |
+| `ADMIN` | `admin@demo.com` | `Admin123!` |
+| `VENDEDOR` | `vendedor@prueba.com` | `12345678` |
 
 ## Variables de entorno
 
