@@ -1,5 +1,7 @@
 # InvVentas — Sistema de Gestión de Inventario y Ventas Multi-sucursal
 
+[![CI](https://github.com/Ochoa-19/sistema-inventario/actions/workflows/ci.yml/badge.svg)](https://github.com/Ochoa-19/sistema-inventario/actions/workflows/ci.yml)
+
 Aplicación full-stack para administrar inventario, puntos de venta (POS), movimientos, traspasos entre sucursales y reportes ejecutivos con aislamiento de datos por sucursal y control de acceso basado en roles (RBAC).
 
 ![Dashboard ejecutivo](docs/screenshots/dashboard.png)
